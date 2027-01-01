@@ -35,6 +35,8 @@ L'IA ne modifie jamais le monde directement. Elle choisit parmi des actions conn
 
 ## 5. Plan
 
+**Où on en est (janvier 2027)** : la version à plusieurs (`serveur/` et `jeu/`) est repartie d'une base neuve. Faits : les gens avec but et souvenirs (1), le monde en base avec son journal (2), les villes coupées en deux (3, par une ligne de partage ; les quartiers un par un restent à faire), l'IA qui juge et raconte (4), élections, mesures, relations et guerres (5, sans alliances ni sièges), les salons à plusieurs (6). Restent : lois détaillées, partis, alliances, un lieu qui garde toujours la même image.
+
 ### Étape 1 : des gens qui comptent
 Chaque personne reçoit un but, une adresse, une ville et des souvenirs. Les rencontres créent des **fils d'histoire** : l'homme du stand a un projet, il avance sans vous, il vous recroise, il se souvient.
 *Réussi quand* : dans une partie de dix ans, au moins trois personnes reviennent et changent le cours de la vie.

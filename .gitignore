@@ -1,2 +1,5 @@
 etude/
 __pycache__/
+parties/
+dist/
+reglages.json

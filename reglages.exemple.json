@@ -1,0 +1,11 @@
+{
+  "images": {
+    "moteur": "C:\\chemin\\moteur-image.exe",
+    "etapes": 4,
+    "modele": {
+      "diffusion_model": "C:\\chemin\\flux-2-klein-4b-Q8_0.gguf",
+      "llm": "C:\\chemin\\Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+      "vae": "C:\\chemin\\flux2-vae.safetensors"
+    }
+  }
+}

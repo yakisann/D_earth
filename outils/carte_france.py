@@ -59,5 +59,5 @@ VILLES = dict(paris=(2.3522, 48.8566), lyon=(4.8357, 45.764), marseille=(5.3698,
   nantes=(-1.5536, 47.2184), strasbourg=(7.7521, 48.5734), nice=(7.262, 43.7102), rennes=(-1.6778, 48.1173), montpellier=(3.8767, 43.6108), angers=(-.5632, 47.4784), valmont=(2.6, 46.35))
 villes = {k: pt(*v) for k, v in VILLES.items()}
 s = json.dumps(dict(l=L, h=H, dep=dep, reg=reg, voisins=voisins, fleuves=fl, villes=villes), ensure_ascii=False, separators=(',', ':'))
-(R/'site/pc/carte-donnees.js').write_text('/* Fait par outils/carte.py. Contours : IGN Admin Express (Licence Ouverte) et Natural Earth (domaine public). */\nwindow.CARTE=' + s + ';\n', 'utf-8')
+(R/'site/pc/carte-donnees.js').write_text('/* Fait par outils/carte_france.py. Contours : IGN Admin Express (Licence Ouverte) et Natural Earth (domaine public). */\nwindow.CARTE=' + s + ';\n', 'utf-8')
 print(len(s)//1024, 'Ko', len(dep), 'départements', len(voisins), 'voisins', len(fl), 'fleuves', villes)
