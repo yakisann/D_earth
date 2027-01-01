@@ -33,6 +33,8 @@ Constats tirés de la lecture du code et de quatre vies jouées par un robot qui
 
 L'IA ne modifie jamais le monde directement. Elle choisit parmi des actions connues (« rencontrer », « proposer une association », « voter une loi », « céder un quartier ») et écrit le texte. Le moteur vérifie que c'est possible, applique et enregistre. C'est ce qui garde une partie cohérente après cent heures de jeu.
 
+> **Depuis** : le jeu se joue entièrement sans IA ([GESTION.md](GESTION.md)). Une gérante Claude, facultative, passe par [l'API](API.md). La règle ci-dessus reste la même.
+
 ## 5. Plan
 
 **Où on en est (janvier 2027)** : la version à plusieurs (`serveur/` et `jeu/`) est repartie d'une base neuve. Faits : les gens avec but et souvenirs (1), le monde en base avec son journal (2), les villes coupées en deux (3, par une ligne de partage ; les quartiers un par un restent à faire), l'IA qui juge et raconte (4), élections, mesures, relations et guerres (5, sans alliances ni sièges), les salons à plusieurs (6). Restent : lois détaillées, partis, alliances, un lieu qui garde toujours la même image.
