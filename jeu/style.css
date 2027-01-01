@@ -55,3 +55,4 @@ input[type=range]{padding:0;min-height:24px;accent-color:var(--or);border:0;back
 @media (min-width:600px) and (max-width:860px) and (min-height:800px){.volet,.dock{top:auto;height:54%}.haut .arg{display:block}.haut .fil span{display:block;max-width:34vw}.haut .pause{display:grid!important}.createur{grid-template-columns:240px 1fr}.toile{--w:240px}.legende{display:flex!important;left:50%}.volet~.legende,.dock:not(.cache)~.legende{display:none!important}}
 @media (min-width:861px){.seulmobile{display:none!important}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
+@media (max-width:599px){.rail{padding:5px 3px;gap:0}.rail button{min-width:0;padding:0;font-size:10.5px;letter-spacing:-.01em;white-space:nowrap}}
