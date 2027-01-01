@@ -15,6 +15,8 @@ Une vie dans le vrai monde, à plusieurs. Chacun crée son personnage, écrit ce
 
 La clé reste dans la base du serveur et n'est jamais envoyée aux joueurs. Les parties sont dans le dossier `parties/` ; le copier suffit à tout sauvegarder.
 
+**Sur un site web PHP** : `node outils/site-nas.cjs <dossier>` prépare la page du jeu et un relais (`outils/relais/`) vers l'ordinateur qui fait serveur. Il s'appuie sur la connexion du site de l'auteur, à adapter ailleurs.
+
 **À distance** : un réseau privé (Tailscale) ou le proxy inverse du NAS. Éviter d'ouvrir le port directement sur internet, le serveur ne chiffre pas lui-même.
 
 ## Comment ça se joue

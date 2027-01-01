@@ -1,0 +1,6 @@
+/* Copie l'écran du jeu dans un dossier de site, avec le relais vers l'ordinateur qui fait serveur. node outils/site-nas.cjs <dossier du site> */
+const fs = require('fs'), path = require('path'), { createHash } = require('crypto'), R = path.join(__dirname, '..'), D = process.argv[2]; if (!D) throw new Error('Dossier du site ?');
+fs.cpSync(path.join(R, 'jeu'), D, { recursive: true, filter: f => !f.endsWith('index.html') }); fs.copyFileSync(path.join(R, 'donnees/monde.json'), path.join(D, 'monde.json')); for (const f of fs.readdirSync(path.join(__dirname, 'relais'))) fs.copyFileSync(path.join(__dirname, 'relais', f), path.join(D, f));
+const v = f => createHash('sha1').update(fs.readFileSync(path.join(D, f))).digest('hex').slice(0, 8);
+fs.writeFileSync(path.join(D, 'app.js'), fs.readFileSync(path.join(D, 'app.js'), 'utf8').replace("fetch('monde.json')", `fetch('monde.json?v=${v('monde.json')}')`).replace(/charge\('(carte\d\.bin)'/g, (_, f) => `charge('${f}?v=${v(f)}'`));
+fs.writeFileSync(path.join(D, 'index.html'), fs.readFileSync(path.join(R, 'jeu/index.html'), 'utf8').replace(/(href|src)="(style\.css|lib\/preact\.js|carte\.js|app\.js)"/g, (_, a, f) => `${a}="${f}?v=${v(f)}"`).replace('<script src="lib', '<script>window.RELAIS=1</script><script src="lib')); console.log('site prêt :', D);
