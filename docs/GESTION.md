@@ -19,18 +19,17 @@ Chaque écran doit montrer trois choses avant de valider : ce que ça coûte, ce
 | **Voyages** | Partir n'importe où sur la carte | Coût selon la distance, moral, pays visités |
 | **Quotidien** | Petits boulots, achats, collections, fêtes, club de sport, publications | Énergie, réputation, revenus d'appoint, niveau sportif |
 | **Tentations** | Jeux du casino, consommation, coups | Gains réels à long terme sous 100 %, dépendance, police |
-| **Action** | Une cible, un but, un moyen, de l'argent | Le poids de l'auteur contre celui de la cible, puis les conséquences |
-| **Pouvoir** | Décisions sur les joueurs du pays, régime, coup d'État, mécénat | Opinion, recours en justice, révolte, exil |
 | **Entre joueurs** | Don, prêt, parts d'entreprise, sortie, couple | L'autre accepte ou refuse |
 
-## Tout tenter
+## Avec une gérante
 
-La fenêtre « Action » suit une seule règle pour tout. Chaque moyen (parole, influence, relations, savoir, ruse, force, loi, pouvoir) vaut ce que la vie du personnage en a fait, l'argent engagé s'y ajoute. En face, la cible pèse son influence, sa fortune, sa taille. L'écart donne les chances, affichées avant d'agir.
+Tout ce qui précède se joue sans IA. Quand un Claude tient la partie ([API.md](API.md)), deux barres apparaissent : **Action**, pour faire n'importe quoi avec ses mots, et **Conscience**, pour parler à la voix intérieure du personnage. La gérante juge si ça marche, puis le jeu applique de vraies conséquences : carrière brisée, entreprise reprise, trône, guerre, région qui change de pays. Un joueur visé par un autre l'apprend et peut riposter.
 
-- Trois tentatives par tour. S'en prendre deux fois à la même cible de la même façon demande six mois.
-- Un acte hors la loi raté attire la police et peut finir au tribunal.
-- Un joueur visé l'apprend et peut riposter, porter plainte ou chercher qui a agi.
-- Les mineurs et la vie privée des dirigeants réels sont protégés.
+## Les images
+
+Avec un générateur, l'accueil montre le personnage dans ce qu'il vient de décider : nouveau poste, emménagement, soirée, voyage, prison. Si plusieurs décisions s'enchaînent, seule la dernière est dessinée. Une image suit aussi la fin de chaque tour.
+
+## La bourse
 
 Les cours suivent les ordres des joueurs : le prix monte avec la part du marché achetée et redescend à la vente, donc un aller-retour seul ne rapporte rien.
 

@@ -74,7 +74,6 @@ const GESTES = {
     const P = PROJETS[o.id] ?? non('Projet inconnu.'); if (p.projet) non('Un seul projet à la fois.'); this.paye_(p, P.prix * k, 'Projets', 'Pour commencer, il manque'); p.projet = { g: o.id, titre: propre(o.texte, 50) || P.n, h: 0, debut: this.jour }; if (p.temps.projets < 8) p.temps.projets = 8; return { t: `« ${p.projet.titre} » commence.`, v: 1 };
   },
   politique(p, o) { return this.politique(p, o); },
-  tenter(p, o) { return this.tenter(p, o); },
   ombre(p, o) {
     if (this.age(p) < 18) non('Impossible avant 18 ans.'); if (this.detenu(p)) non('Impossible depuis la prison.'); switch (o.quoi) { case 'choisir': { const O = OMBRES[o.id] ?? non('Activité inconnue.'); if (p.ombre.rue < O[3]) non(`Il faut ${O[3]} de respect dans la rue.`); p.ombre.quoi = o.id; if (!p.temps.ombre) p.temps.ombre = 8; return { t: `${O[0]} : vous y consacrerez ${p.temps.ombre} h par semaine.`, v: 0 }; } case 'arreter': p.ombre.quoi = null; p.temps.ombre = 0; return { t: 'Vous raccrochez.', v: 1 }; case 'blanchir': return this.blanchit(p, +o.valeur || 0);
       case 'preparer': case 'bande': case 'laisser': case 'lancer': return this.coup(p, o);

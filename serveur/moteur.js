@@ -7,6 +7,8 @@ const PEAU = { fr: [0, 0, 1, 1, 2, 3], en: [0, 0, 1, 3], es: [1, 1, 2], pt: [1, 
 
 class Moteur {
   constructor(m, monde) { this.m = m; this.monde = monde; this.zones = monde.zones; this.villes = monde.villes; }
+  /* la difficulté de la partie : des points de chance en plus ou en moins */
+  facilite() { return { douce: 12, dure: -10, impitoyable: -20 }[this.m.p.reglages?.difficulte] ?? 0; }
   get jour() { return this.m.p.jour; }
 
   /* ---------- naissance du monde ---------- */
@@ -27,7 +29,7 @@ class Moteur {
   villeDe(t, pays) { const n = norme(t); if (!n) return; const l = this.villes.filter(v => norme(v.nom) === n); return l.sort((a, b) => (this.controle(b.zone) === pays) - (this.controle(a.zone) === pays) || b.pop - a.pop)[0]; }
   zone(id) { const t = this.m.lire('territoires', id), b = this.zones[t?.base ?? id]; return b && { ...b, controle: b.pays, legal: b.legal ?? b.pays, ...t, id: +id }; }
   controle(id) { return this.m.lire('territoires', id)?.controle ?? this.zones[id]?.pays; }
-  zoneDe(t) { const n = norme(t); if (!n) return; const L = this.toutesZones(); return L.find(z => norme(z.nom) === n) ?? (this.villeDe(t) && this.zoneDeVille(this.villeDe(t))) ?? L.find(z => n.length > 3 && norme(z.nom).includes(n)); }
+  zoneDe(t) { const n = norme(t); if (!n) return; const L = this.toutesZones(); return L.find(z => norme(z.nom) === n) ?? (this.villeDe(t) && this.zoneDeVille(this.villeDe(t))) ?? L.find(z => n.length > 3 && norme(z.nom).startsWith(n)); }
   zoneDeVille(v) { let z = this.zone(v.zone); while (z.coupe) { const f = z.coupe.map(i => this.zone(i)); z = f.find(x => x.plans.every(([a, b, c]) => a * v.x + b * v.y >= c)) ?? f[0]; } return z; }
   toutesZones() { const l = []; for (const z of this.zones) { const t = this.m.lire('territoires', z.id); if (!t?.coupe) l.push(t ? this.zone(z.id) : { ...z, controle: z.pays, legal: z.legal ?? z.pays }); } for (const t of this.m.t.territoires.values()) if (t.base !== undefined && !t.coupe) l.push(this.zone(t.id)); return l; }
   niveau(p) { const k = p.pib / Math.max(1, p.pop) / 48000; return borne(k ** .62, .13, 1.7); }
@@ -70,7 +72,7 @@ class Moteur {
   dirigeant(pid) {
     const p = this.pays(pid); if (!p) return; let q = p.dirigeant && this.m.lire('personnes', p.dirigeant); if (q && !q.mort) return q;
     const c = !p.chefParti && p.chef; q = this.creePersonne({ pays: pid, ville: this.villeDe(p.capitale, pid)?.id, prenom: c ? c.nom.split(' ')[0] : undefined, nom: c ? c.nom.split(' ').slice(1).join(' ') : undefined, sexe: c?.sexe, age: c ? new Date(this.jour * J).getUTCFullYear() - c.ne : ent(46, 68), metier: c?.titre ?? 'Chef de l’État', salaire: 12000, influence: 88, reputation: p.opinion, notoire: 1, but: 'défendre les intérêts de son pays' });
-    q.poste = { niveau: 5, titre: c?.titre ?? 'Chef de l’État', pays: pid, depuis: this.jour }; q.reel = c ? 1 : 0; this.m.touche('personnes', q); p.dirigeant = q.id; this.m.touche('pays', p); return q;
+    q.poste = { niveau: 5, titre: c?.titre ?? 'Chef de l’État', pays: pid, depuis: this.jour }; this.m.touche('personnes', q); p.dirigeant = q.id; this.m.touche('pays', p); return q;
   }
   trouve(t, joueur) { /* une personne désignée par son identifiant ou son nom */
     if (!t) return; const d = this.m.lire('personnes', t); if (d) return d; const n = norme(t); if (n.length < 3) return; const L = [...this.proches(joueur).map(x => x.p), ...this.m.liste('joueurs').map(j => this.m.lire('personnes', j.personne)).filter(Boolean), ...this.m.liste('personnes').filter(p => p.notoire)];

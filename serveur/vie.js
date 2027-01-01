@@ -53,7 +53,7 @@ const Vie = {
     if (niv < d) { c -= 20 * (d - niv) * (interne ? .5 : 1); manque.push(`diplôme de niveau ${['', 'brevet', 'CAP ou bac', 'bac +2', 'bac +3', 'bac +5', 'doctorat'][d]}`); if (dur || d - niv > 2) impossible = true; } else if ((d >= 3 || C.ecole) && !bon) { c -= dur ? 99 : 22; if (dur) impossible = true; manque.push('diplôme dans ce domaine'); }
     const x = p.exp?.[car] ?? 0; if (x < m) { c -= 46 * (1 - x / m); manque.push(`${Math.ceil(m - x)} mois d’expérience`); if (x < m * .7 && ech) impossible = true; }
     if (C.permis && !this.aPermis(p)) { impossible = true; manque.push('permis de conduire'); } if (C.casier && p.casier?.length) { impossible = true; manque.push('casier vierge'); } if (C.age && this.age(p) > C.age) { impossible = true; manque.push(`moins de ${C.age + 1} ans`); } if (C.notoire && (p.notoriete ?? 0) < C.notoire[ech]) { c -= (C.notoire[ech] - p.notoriete) * 2; manque.push('plus de notoriété'); }
-    c += (8 - this.pays(p.pays).chomage) * .9 + (p.reputation - 42) * .28 + (this.sav(p, 'expression') - 20) * .12 + [-7, 0, 4, 6, 6][p.train?.apparence ?? 1] + piston - (p.casier?.length ? 14 : 0) - (this.age(p) > 54 && !interne ? 12 : 0) - (p.sante < 40 ? 15 : 0);
+    c += (8 - this.pays(p.pays).chomage) * .9 + (p.reputation - 42) * .28 + (this.sav(p, 'expression') - 20) * .12 + [-7, 0, 4, 6, 6][p.train?.apparence ?? 1] + piston - (p.casier?.length ? 14 : 0) - (this.age(p) > 54 && !interne ? 12 : 0) - (p.sante < 40 ? 15 : 0) + this.facilite();
     return { c: impossible ? 0 : Math.round(borne(c, 2, 96)), manque, impossible };
   },
   aPermis(p) { return p.diplomes?.some(d => d.f === 'permis'); },

@@ -35,7 +35,7 @@ const Recits = {
   poseEvenement(p, id) {
     const E = PAR.get(id); if (!E) return; const [, d, , si, titre, texte, choix, o = {}] = E, c = this.contexte(p, o.qui); if (o.qui && !c.q) return; if (!si(c)) return;
     const C = choix.map(([t, ch, ok, ko, tok, tko]) => { const a = this.effets_(ok, c), b = this.effets_(ko, c), somme = L => L.filter(e => e.op === 'argent').reduce((s, e) => s + e.valeur, 0), cout = Math.max(0, Math.min(-somme(a), -somme(b) || (ch >= 100 ? 1e15 : 0))); return { texte: this.dit_(t, c), chance: Math.round(borne(typeof ch === 'function' ? ch(c) : ch, 3, 100)), reussite: a, echec: b, tok: tok && this.dit_(tok, c), tko: tko && this.dit_(tko, c), cout: cout > 1e14 ? Math.max(0, -somme(a)) : cout }; });
-    (p.evs ??= {})[id] = this.jour; return this.m.pose('situations', { joueur: p.joueur, jour: this.jour, ev: id, d, titre: this.dit_(titre, c), texte: this.dit_(texte, c), personne: c.q?.id, choix: C });
+    (p.evs ??= {})[id] = this.jour; const dd = this.facilite(); if (dd) C.forEach(c => { if (c.chance < 100) c.chance = Math.round(borne(c.chance + dd, 3, 97)); }); return this.m.pose('situations', { joueur: p.joueur, jour: this.jour, ev: id, d, titre: this.dit_(titre, c), texte: this.dit_(texte, c), personne: c.q?.id, choix: C });
   },
   evenements(p, n) {
     const pris = []; for (const s of [...(p.suites ?? [])]) if (s.jour <= this.jour) { p.suites.splice(p.suites.indexOf(s), 1); const x = this.poseEvenement(p, s.id); if (x) { pris.push(x); n--; } } const c0 = this.contexte(p); let L = EVS.filter(e => e[2] && this.jour - (p.evs?.[e[0]] ?? -9999) > (e[2] < 1 ? 4000 : 640)).filter(e => { try { return e[7]?.qui || e[3](c0); } catch { return false; } });
