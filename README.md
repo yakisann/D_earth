@@ -14,7 +14,7 @@ Sans IA, c'est un jeu de gestion complet. Avec un Claude comme gérante, deux ba
 2. La fenêtre donne une adresse. L'ouvrir dans un navigateur et la donner aux autres joueurs, sur ordinateur, tablette ou téléphone.
 3. Créer un salon, partager le code, créer les personnages, lancer.
 
-Un tour dure un, trois ou six mois, au choix de l'hôte. Il passe quand tout le monde a appuyé sur « Mois suivant ». Un minuteur est possible. Un joueur absent ne bloque pas les autres.
+Un tour dure un jour, une semaine, un, deux, trois, six mois ou un an. L'hôte peut changer cette durée en pleine partie. Le tour passe quand tout le monde a appuyé sur le bouton. Salaires, loyers et impôts tombent le 1er du mois. Un minuteur est possible. Un joueur absent ne bloque pas les autres.
 
 Les parties sont dans le dossier `parties/` ; le copier suffit à tout sauvegarder.
 

@@ -1,5 +1,5 @@
 /* Les autres, l'entreprise, les projets, la politique et l'ombre. Ajouté au Moteur. */
-const { borne, entre, un, ent, arr, chance, gauss, euro, rond, r, dateFr, non, norme } = require('./commun.js');
+const { borne, entre, un, ent, arr, chance, gauss, euro, rond, r, dateFr, premier, suivant1er, non, norme } = require('./commun.js');
 const { CARRIERES, MOMENTS, LIEUX, PROJETS, OMBRES, VILLE, CHANTIERS, LOIS, DIPLO, PARTIS, SAVOIRS, carriereDe } = require('./tables.js');
 const { SECTEURS, POSTES, NOMS, langueDe, TRAITS } = require('./regles.js');
 const { fait, MOISJ } = require('./vie.js');
@@ -11,7 +11,7 @@ const { COUPS } = require('./tentations.js');
 const Affaires = {
   /* ---------- les proches ---------- */
   compat(p, q) { const a = p.traits ?? [], b = q.traits ?? [], va = L => L.filter(([x, y]) => (a.includes(x) && b.includes(y)) || (a.includes(y) && b.includes(x))).length; return a.filter(x => b.includes(x)).length * .8 + va(ACCORD) - va(HEURT) * 1.2; },
-  heuresMoments(p) { const P = this.m.p.periode; return Math.max(0, Math.round(this.heures(p, 'proches') * (P ? (P.fin - P.debut) / 7 : 4.35) - (p.tour?.h ?? 0))); },
+  heuresMoments(p) { const P = this.m.p.periode, q = p.tour?.q ?? this.jour, f = P ? (premier(P.fin) === P.fin ? P.fin : suivant1er(P.fin)) : 0; return Math.max(0, Math.round(this.heures(p, 'proches') * (P ? Math.max(f - q, P.fin - P.debut) / 7 : 4.35) - (p.tour?.h ?? 0))); },
   engage_(q) { let h = 0; for (const c of String(q.id)) h = h * 31 + c.charCodeAt(0) >>> 0; return !!q.couple || (this.age(q) > 27 && h % 100 < 46 && q.rencontre !== 'rencard'); },
   /* ce qu'on peut faire avec cette personne, maintenant */
   possibles(p, q) {
@@ -182,7 +182,7 @@ const Affaires = {
   },
   conclut(s, q, oui) {
     const d = s.entre, p = this.m.lire('personnes', d.de); if (!p || p.mort) return ['Cette proposition ne tient plus']; if (!oui) return [`Vous refusez la proposition de ${this.nomDe(p)}`]; if (d.v && p.argent < d.v) return [`${this.nomDe(p)} n’a plus l’argent`];
-    if (d.quoi === 'pret') { this.compta(p, -d.v, 'Prêts accordés'); this.compta(q, d.v, 'Prêts reçus'); (q.dettes ??= []).push({ nom: `Prêt de ${this.nomDe(p)}`, sorte: 'joueur', a: p.id, reste: d.v, mensualite: this.mensualite(d.v, d.t, 24), taux: d.t }); } else if (d.quoi === 'parts') { const e = this.m.lire('entreprises', d.e); if (!e || e.fermee || e.part - d.pc < 20) return ['L’accord n’est plus possible']; this.compta(p, -d.v, 'Investissement'); e.caisse += d.v; e.part -= d.pc; const a = e.associes.find(a => a.id === p.id); if (a) a.part += d.pc; else e.associes.push({ id: p.id, nom: this.nomDe(p), part: d.pc }); this.m.touche('entreprises', e, 'Nouvel associé'); } else if (d.quoi === 'sortie') { for (const [a, b] of [[p, q], [q, p]]) { a.moral = borne(a.moral + 5); a.stress = borne(a.stress - 4); this.compta(a, -40 * this.niveau(this.pays(a.pays)), 'Cadeaux et sorties'); const l = this.lie(a, b, undefined, 45, 'Une soirée ensemble'); l.lien = borne(l.lien + 8); } } else if (d.quoi === 'couple') this.applique(p, [{ op: 'couple', cible: q.id, valeur: 1 }], 'Amour');
+    if (d.quoi === 'pret') { this.compta(p, -d.v, 'Prêts accordés'); this.compta(q, d.v, 'Prêts reçus'); (q.dettes ??= []).push({ nom: `Prêt de ${this.nomDe(p)}`, sorte: 'joueur', le: this.jour, a: p.id, reste: d.v, mensualite: this.mensualite(d.v, d.t, 24), taux: d.t }); } else if (d.quoi === 'parts') { const e = this.m.lire('entreprises', d.e); if (!e || e.fermee || e.part - d.pc < 20) return ['L’accord n’est plus possible']; this.compta(p, -d.v, 'Investissement'); e.caisse += d.v; e.part -= d.pc; const a = e.associes.find(a => a.id === p.id); if (a) a.part += d.pc; else e.associes.push({ id: p.id, nom: this.nomDe(p), part: d.pc }); this.m.touche('entreprises', e, 'Nouvel associé'); } else if (d.quoi === 'sortie') { for (const [a, b] of [[p, q], [q, p]]) { a.moral = borne(a.moral + 5); a.stress = borne(a.stress - 4); this.compta(a, -40 * this.niveau(this.pays(a.pays)), 'Cadeaux et sorties'); const l = this.lie(a, b, undefined, 45, 'Une soirée ensemble'); l.lien = borne(l.lien + 8); } } else if (d.quoi === 'couple') this.applique(p, [{ op: 'couple', cible: q.id, valeur: 1 }], 'Amour');
     this.m.touche('personnes', p); this.m.touche('personnes', q); return [`Accord conclu avec ${this.nomDe(p)}`];
   },
 };

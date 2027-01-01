@@ -10,5 +10,7 @@ const euro = v => { const a = Math.abs(v), s = v < 0 ? '−' : ''; return a >= 1
 const norme = t => String(t ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 /* arrondi lisible : 1 234 567 devient 1 230 000 */
 const rond = v => { const a = Math.abs(v); if (a < 10) return Math.round(v); const p = 10 ** Math.max(0, Math.floor(Math.log10(a)) - 2); return Math.round(v / p) * p; };
+/* le premier du mois en cours, et celui d'après */
+const premier = j => { const d = dateDe(j); return Math.round(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1) / 864e5); }, suivant1er = j => { const d = dateDe(j); return Math.round(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1) / 864e5); };
 class Refus extends Error {} const non = t => { throw new Refus(t); };
-module.exports = { J, MOIS, jourDe, dateDe, dateFr, r, hasard, borne, entre, un, ent, arr, chance, gauss, euro, norme, rond, Refus, non };
+module.exports = { premier, suivant1er, J, MOIS, jourDe, dateDe, dateFr, r, hasard, borne, entre, un, ent, arr, chance, gauss, euro, norme, rond, Refus, non };

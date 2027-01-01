@@ -118,6 +118,10 @@ Pour une `action`, un effet peut viser un autre joueur : `"sur": "j5"`. Quand ri
 
 Le serveur garde la main : un effet inconnu est ignoré, une valeur trop forte est ramenée à sa borne, huit effets au plus par réponse, et chaque changement est noté dans le journal de la partie.
 
+### Le destin
+
+L'hôte peut écrire, dans les réglages, un événement qui arrive pour de bon. Il vient avec le genre `destin` et le texte dans `parole_de_l_hote`. La réponse va dans `reponses`, comme les autres : `texte` est lu par tous les joueurs touchés, `effets` en contient jusqu'à 30. `"sur": "j3"` vise un joueur, `"sur": "tous"` chacun d'eux, sans `sur` l'effet touche le monde et s'applique une fois. Les bornes des jauges passent à −100 et 100, et `mort` n'existe que là. Les derniers événements reviennent ensuite dans `deja_arrive`.
+
 ## Écrire son propre programme
 
 Rien n'est propre à Claude : tout programme capable d'envoyer du JSON peut tenir le rôle.

@@ -1,7 +1,7 @@
 /* Le moteur : il fait vivre les gens, les entreprises et les pays, et il est le seul à changer le monde.
    L'IA propose des effets dans une liste fermée (voir EFFETS) ; `applique` vérifie, borne, puis écrit. */
 const { MILIEUX, milieuDe, SECTEURS, POSTES, DOMAINES, TRAITS, BUTS, NOMS, langueDe } = require('./regles.js');
-const C_ = require('./commun.js'), { J, MOIS, jourDe, dateDe, dateFr, r, borne, entre, un, ent, arr, euro, norme } = C_;
+const C_ = require('./commun.js'), { J, MOIS, jourDe, dateDe, dateFr, suivant1er, r, borne, entre, un, ent, arr, euro, norme } = C_;
 const { Puissance, EFFETS2 } = require('./puissance.js'), { Libre, EFFETS3 } = require('./libre.js'), { Vie, fait } = require('./vie.js'), { Affaires } = require('./affaires.js'), { Recits } = require('./recits.js'), { SAVOIRS, CARRIERES, carriereDe, FORMATIONS, LOGEMENTS, MAUX } = require('./tables.js');
 const PEAU = { fr: [0, 0, 1, 1, 2, 3], en: [0, 0, 1, 3], es: [1, 1, 2], pt: [1, 2, 3], de: [0, 0, 1], it: [0, 1, 1], sl: [0, 0], ar: [1, 2, 2], af: [3, 3], zh: [4, 4], ja: [4, 4], hi: [5, 5], sc: [0, 0] };
 
@@ -105,19 +105,23 @@ class Moteur {
   /* ---------- le temps passe ---------- */
   avance(n) { /* renvoie les faits par joueur (par identifiant de personne) et les faits publics */
     const faits = { monde: [] }; const pour = p => faits[p.id ?? p] ??= [];
-    while (n > 0) { const f = Math.min(n, n < 62 && n > 31 ? n - 30 : 31), k = f / 30.44; n -= f; this.m.p.jour += f; this.unPas(f, k, pour, faits.monde); } return faits;
+    const P = this.m.p; P.regle ??= this.jour; while (n > 0) { const bord = suivant1er(this.jour), f = Math.min(n, bord - this.jour); n -= f; P.jour += f; this.petitPas(f, pour); if (this.jour === bord) { const d = this.jour - P.regle; P.regle = this.jour; this.unPas(d, d / 30.44, pour, faits.monde); } this.echeances(pour, faits.monde); } return faits;
+  }
+  /* ce qui bouge chaque jour : les cours (une fois pour toute la partie) et le corps. Le reste se règle le premier du mois, au prorata des jours vécus. */
+  petitPas(f, pour) {
+    this.m.cause = 'Le temps passe'; const k = f / 30.44; this.moisMarches(k); for (const j of this.m.liste('joueurs')) { const p = this.m.lire('personnes', j.personne); if (!p || p.mort) continue; this.prepare(p); const C = p.cumul ??= { jours: 0, flux: {}, temps: {} }; C.jours += f; for (const x of this.flux(p)) C.flux[x.c] = (C.flux[x.c] ?? 0) + x.v * k; for (const c in p.temps) C.temps[c] = (C.temps[c] ?? 0) + p.temps[c] * f; this.moisCorps(p, k, pour(p)); this.m.touche('personnes', p); }
   }
   unPas(f, k, pour, monde) {
-    const m = this.m; m.cause = 'Le temps passe'; /* les cours d'abord, une fois pour toute la partie : chacun vit le même mois */ this.moisMarches(k);
+    const m = this.m; m.cause = 'Le temps passe';
     for (const p of m.liste('personnes')) {
       if (p.mort) continue; const age = this.age(p), q = 4.5e-5 * Math.exp(.093 * age) * (1.8 - p.sante / 85) * f / 365 * (p.joueur && p.sante > 35 && age < 65 ? .2 : 1);
       if (r() < q + (p.sante < 15 ? (1 - p.sante / 15) * .11 * k : 0)) { this.meurt(p, age > 70 ? 'de vieillesse' : un(['d’une maladie', 'd’un accident'])); if (p.joueur) pour(p).push(`Vous êtes mort à ${age} ans.`); else for (const l of m.liste('liens').filter(l => l.de === p.id && l.lien > 25)) pour(l.vers).push(`${this.nomDe(p)} (${l.role}) est mort à ${age} ans.`); continue; }
       if (p.joueur) this.moisJoueur(p, k, pour(p)); else { p.argent = Math.round(p.argent + (p.metier?.salaire ?? 0) * .12 * k); if (r() < .0016 * f && age > 22 && age < 50 && !p.notoire) { const l = m.liste('liens').find(l => l.de === p.id && l.lien > 40), par = /mère|père/.test(l?.role ?? ''), t = un([...(p.couple || par || p.seMarie ? [] : ['se marie']), ...(age < 42 && !par ? ['attend un enfant'] : []), 'déménage dans un logement plus grand', 'change de métier', 'obtient une promotion', 'se met au sport', 'adopte un chien']); if (t === 'se marie') p.seMarie = 1; this.chronique(p, `${t[0].toUpperCase() + t.slice(1)}.`); if (l) pour(l.vers).push({ d: 'proches', t: `${this.nomDe(p)} (${l.role}) ${t}.`, v: 0, qui: p.id }); } m.touche('personnes', p); }
     }
-    for (const e of m.liste('entreprises')) if (!e.fermee) { const p = m.lire('personnes', e.proprio); this.moisEntreprise(e, k, p?.joueur ? pour(p) : null); }
+    for (const e of m.liste('entreprises')) if (!e.fermee) { const p = m.lire('personnes', e.proprio); this.moisEntreprise(e, Math.min(k, Math.max(.1, (this.jour - (e.cree ?? 0)) / 30.44)), p?.joueur ? pour(p) : null); }
     for (const x of m.liste('fils')) this.moisFil(x, k, pour);
     for (const l of m.liste('liens')) { const repos = this.jour - l.vu; if (repos > 60 && !/père|mère|frère|sœur|enfant|conjoint/.test(l.role)) { l.lien = arr(borne(l.lien - .5 * k, 5), 1); m.touche('liens', l); } }
-    this.m.p.immo = arr(borne((this.m.p.immo ?? 1) * (1 + entre(-.006, .0095) * k), .6, 2.6), 4); this.moisMonde(k, monde); this.echeances(pour, monde);
+    this.m.p.immo = arr(borne((this.m.p.immo ?? 1) * (1 + entre(-.006, .0095) * k), .6, 2.6), 4); this.moisMonde(k, monde);
   }
   meurt(p, comment) { p.mort = this.jour; p.mortCause = comment; this.chronique(p, `Meurt ${comment}, à ${this.age(p)} ans.`, 'fin'); if (p.poste?.niveau === 5) { const c = this.pays(p.poste.pays); if (c?.dirigeant === p.id) this.changeChef(c, null, 'décès'); } this.m.touche('personnes', p, 'Mort ' + comment); }
   moisFil(x, k, pour) {
@@ -172,10 +176,10 @@ class Moteur {
   }
 
   /* ---------- appliquer les effets décidés ---------- */
-  applique(p, effets, cause, faits = []) { const m = this.m; m.cause = cause; for (const e of (effets ?? []).slice(0, 12)) { try { const t = EFFETS[e.op]?.fait.call(this, p, { cible: '', detail: '', texte: '', ...e, valeur: +e.valeur || 0 }, cause); if (t) faits.push(...[t].flat()); } catch (x) { console.error('effet', e.op, x.message); } } m.touche('personnes', p, cause); return faits; }
+  applique(p, effets, cause, faits = []) { const m = this.m; m.cause = cause; for (const e of (effets ?? []).slice(0, this.destin ? 30 : 12)) { try { const t = EFFETS[e.op]?.fait.call(this, p, { cible: '', detail: '', texte: '', ...e, valeur: +e.valeur || 0 }, cause); if (t) faits.push(...[t].flat()); } catch (x) { console.error('effet', e.op, x.message); } } m.touche('personnes', p, cause); return faits; }
 }
 
-const jauge = (champ, nom, max) => function (p, e) { const q = (e.cible && !['moi', 'joueur', p.id].includes(e.cible) && this.trouve(e.cible, p)) || p, a = q[champ] ?? 40; q[champ] = arr(borne(a + borne(e.valeur, -max, max)), 0); this.m.touche('personnes', q); return q === p && Math.abs(q[champ] - a) >= 1 ? `${nom} ${q[champ] > a ? '+' : '−'}${Math.abs(Math.round(q[champ] - a))}` : null; };
+const jauge = (champ, nom, max) => function (p, e) { const q = (e.cible && !['moi', 'joueur', p.id].includes(e.cible) && this.trouve(e.cible, p)) || p, a = q[champ] ?? 40; q[champ] = arr(borne(a + borne(e.valeur, ...(this.destin ? [-100, 100] : [-max, max]))), 0); this.m.touche('personnes', q); return q === p && Math.abs(q[champ] - a) >= 1 ? `${nom} ${q[champ] > a ? '+' : '−'}${Math.abs(Math.round(q[champ] - a))}` : null; };
 const chefDe = (M, p) => p.poste?.niveau === 5 ? M.pays(p.poste.pays) : null;
 /* La liste fermée. `aide` est ce que lit l'IA. */
 const EFFETS = {
